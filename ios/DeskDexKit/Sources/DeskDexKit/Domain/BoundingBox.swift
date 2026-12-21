@@ -1,10 +1,7 @@
 import Foundation
 
-/// 정규화 bbox. `docs/design.md`의 좌표 규약: 0~1, 좌상단 원점, x0<x1, y0<y1.
-///
-/// 값의 유효성(범위, 뒤집힘)은 여기서 강제하지 않는다. 파싱 직후의 클램프와
-/// 폐기는 서버 쪽 후처리(`docs/scene-schema.md` §5)의 책임이고, 이 타입은
-/// 이미 정리된 값을 앱 안에서 들고 다니는 용도다.
+/// 정규화 bbox(0~1, 좌상단 원점). 유효성은 파싱 후처리(scene-schema §5)가 보장하고
+/// 여기서는 검사하지 않는다.
 public struct BoundingBox: Codable, Equatable, Hashable, Sendable {
     public var x0: Double
     public var y0: Double

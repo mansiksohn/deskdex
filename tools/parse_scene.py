@@ -6,26 +6,17 @@
 
   pip install google-genai pillow
   export GEMINI_API_KEY=...   # 또는 저장소 루트 .env에 적는다 (python-dotenv 필요)
-  python3 tools/parse_scene.py photos/*.jpg --out runs/2026-09-02
+  python3 tools/parse_scene.py photos/*.jpg --out runs/0902
 
 각 사진에 대해:
   <out>/<이름>.raw.json        VLM 원본 응답
   <out>/<이름>.items.csv       정답 대조용. hit 열을 손으로 채운다
   <out>/summary.txt            항목 수, unknown 비율, 후처리에서 버린 수
-
-이 스크립트는 원래 Anthropic Claude API용으로 짰다. Claude 구독은 API 크레딧을
-별도로 안 주고(콘솔에서 따로 결제 등록 필요), Gemini로 실측을 먼저 진행하기로
-해서 호출부만 갈아끼웠다. google-genai 2.21.0을 실제로 설치해 API를 직접
-확인하고 썼다 — 특히 `response_json_schema`(JSON Schema 그대로 받는 필드)가
-`$ref`/`$defs`/`anyOf`/`additionalProperties`를 전부 지원해서, docs/scene-schema.md
-의 스키마를 거의 그대로 넘길 수 있었다. `const`만 그 필드가 지원하는 키워드
-목록에 없어서 `enum` 하나짜리로 바꾼다 (to_gemini_schema 참조). 그 밖의 실제
-호출(이미지 인코딩, finish_reason 분기 등)은 이번이 첫 실행이라 미검증이다.
 """
 import argparse, io, json, os, pathlib, re, sys
 
 DOC = pathlib.Path(__file__).resolve().parent.parent / "docs" / "scene-schema.md"
-DEFAULT_MODEL = "gemini-3.6-flash"  # 사용자가 이 모델로 실제 desk1 테스트에 성공했다
+DEFAULT_MODEL = "gemini-3.6-flash"
 
 # 저장소 루트 .env가 있으면 읽는다. python-dotenv가 없거나 이미 환경변수가
 # 있으면 아무 일도 하지 않는다 (override=False).

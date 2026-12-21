@@ -48,3 +48,23 @@
 - 이유: 석 달 쉬었다 돌아오니 현재 상태가 README·design.md·ios/README.md에 흩어져 있었다. 주 작업 기기가 Windows라 맥 없이 `swift test`와 앱 빌드를 확인할 길이 필요했다. 공개 저장소라 macOS 러너가 무료다.
 - 버린 대안: 결정 로그를 글불처럼 `WHY.md`로 — 이 저장소의 `WHY.md`는 이미 제품의 이유 문서라 이름이 겹친다. Windows용 Swift 툴체인 — SwiftData·SwiftUI가 없어 도메인 로직밖에 확인하지 못한다.
 - 주의: CI는 컴파일과 단위 테스트까지만 본다. 화면 동작 확인은 여전히 맥의 Xcode가 필요하다.
+
+### 2026-09-02 SwiftData 저장은 스칼라 컬럼과 JSON Data로
+- 결정: `PersistentNode`는 연관값 있는 열거형(`NodeImage`)을 종류 컬럼 + 종류별 필드로 펼쳐 스칼라만 저장한다. `PersistentScene`의 배열 필드(`screenMasks`, `captureQuality.issues`)는 JSON `Data`로 저장한다. 도메인 값 타입과는 `toDomain()` / `update(from:)`으로만 오간다.
+- 이유: 작성 당시 SwiftData가 연관값 열거형·값 타입 배열을 속성으로 직접 저장하는지 확인할 수 없어 어디서나 되는 방식을 골랐다. v0는 이 필드들로 질의하지 않아 비용이 없다.
+- 주의: 이 필드로 질의해야 하는 기능이 생기면 다시 본다. 이 항목은 2026-12-21 코드 주석에서 옮겨 적었다.
+
+### 2026-09-02 명명 큐에서 미룬 카드는 needs_input이어도 맨 뒤
+- 결정: `NamingQueue` 정렬은 미룬 적 없는 것 → 미룬 것 순이고, 각 구간 안에서 needs_input 먼저, 그다음 `dexNo`.
+- 이유: "나중에"로 넘긴 카드가 앱을 다시 켜도 다시 앞으로 오지 않아야 "뒤로 밀리되 없어지지 않는다"(design.md `label_status`)가 지켜진다. design.md는 needs_input과의 우선순위를 정하지 않아 구현에서 정했다.
+- 주의: 2026-11-23 CI가 처음 돌았을 때 코드가 이와 반대로 needs_input을 먼저 비교하던 버그를 잡았다(a97aaa8).
+
+### 2026-12-21 봇 오케스트레이터 + Slack 팀 운영
+- 결정: 글불처럼 Orca 봇(`DeskDex-bot`)을 PM·오케스트레이터로 두고 Slack `#deskdex`에서 소통한다. 봇은 코드를 고치지 않고 이슈 등록·워커 배정·보고만 한다. 개발 워커는 작업마다 Orca 워크트리에서 브랜치·PR로 일하고, CI 두 잡 초록 + 오너 승인 후 머지한다. 라벨은 `task`·`review`·`needs-mac`. 운영 세부는 [TEAM.md](TEAM.md).
+- 이유: 글불에서 검증된 흐름이다. 다만 글불은 개발 워커가 main에 바로 push하지만, 여기는 Windows에 Swift 컴파일러가 없어 CI가 유일한 검증이라 PR + CI를 머지 관문으로 둔다. 맥에서만 되는 확인은 `needs-mac` 이슈로 오너에게 넘긴다.
+- 버린 대안: 글불처럼 main 직접 push — 컴파일 안 되는 Swift가 main에 들어간다. 전용 QA 워커 — Windows에서는 iOS 화면을 띄울 수 없어 할 일이 CI와 겹친다(맥을 Orca 서버로 페어링하면 다시 본다).
+
+### 2026-12-21 주석은 지금의 이유만, 변천사는 문서로
+- 결정: 코드 주석은 "지금 왜 이렇게 되어 있나"만 4줄 이하로 쓴다. 변천사는 커밋·PR, 결정 이유는 DECISIONS.md, 갭은 CURRENT.md·이슈에 둔다(AGENTS.md §4). `tools/comment_lint.py`가 길이와 변천사 표지를 검사하고 `dod.sh`·CI에 넣었다. 기존 Swift·Python 주석 170줄을 43줄로 줄였다.
+- 이유: 첫 작성 환경의 한계("이 환경에서 확인 못 했다")와 설계 문서 재서술이 주석에 쌓여, CI로 확인된 뒤에도 낡은 사실이 코드에 남았다.
+- 버린 대안: 규칙만 두고 lint 없이 — 글불에서도 규칙만으로는 다시 쌓였다.

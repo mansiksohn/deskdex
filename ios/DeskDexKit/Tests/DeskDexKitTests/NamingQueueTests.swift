@@ -1,9 +1,6 @@
 import XCTest
 @testable import DeskDexKit
 
-/// `NamingQueue`는 이 저장소에서 유일하게 Xcode 없이 검증할 수 있는 부분이다
-/// (SwiftUI/SwiftData 의존이 없는 순수 로직). `swift test`로 돌린다 —
-/// `ios/README.md` "검증 상태" 참조.
 final class NamingQueueTests: XCTestCase {
     private func node(
         dexNo: Int,

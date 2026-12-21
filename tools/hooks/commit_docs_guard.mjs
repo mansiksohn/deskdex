@@ -20,13 +20,13 @@ process.stdin.on("data", (d) => (input += d)).on("end", () => {
   const isCode = (f) =>
     (/^ios\/(App|DeskDexKit\/Sources)\//.test(f) && /\.swift$/.test(f)) ||
     /^ios\/(project\.yml|DeskDexKit\/Package\.swift)$/.test(f) ||
-    (/^tools\/[^/]+\.py$/.test(f) && f !== "tools/docs_lint.py");
-  const isDoc = (f) => /^(docs\/(CURRENT|DECISIONS|design|scene-schema)\.md|AGENTS\.md)$/.test(f);
+    (/^tools\/[^/]+\.py$/.test(f) && !/^tools\/(docs|comment)_lint\.py$/.test(f));
+  const isDoc = (f) => /^(docs\/(CURRENT|DECISIONS|TEAM|design|scene-schema)\.md|AGENTS\.md)$/.test(f);
   const code = [...files].filter(isCode);
   if (code.length === 0 || [...files].some(isDoc)) process.exit(0);
 
   const reason =
-    `코드가 바뀌었는데(${code.slice(0, 4).join(", ")}${code.length > 4 ? " 외" : ""}) docs/CURRENT.md·DECISIONS.md·design.md·scene-schema.md·AGENTS.md 중 바뀐 게 없다. ` +
+    `코드가 바뀌었는데(${code.slice(0, 4).join(", ")}${code.length > 4 ? " 외" : ""}) docs/CURRENT.md·DECISIONS.md·TEAM.md·design.md·scene-schema.md·AGENTS.md 중 바뀐 게 없다. ` +
     "바뀐 사실은 CURRENT.md에, 사용자가 정한 결정은 DECISIONS.md에 반영해 같은 커밋에 넣을 것. " +
     "정말 문서에 남길 게 없으면(주석·리팩터 등) 커밋 메시지에 [docs-skip]을 넣고 다시 커밋한다.";
   process.stdout.write(JSON.stringify({

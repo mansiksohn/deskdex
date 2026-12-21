@@ -25,6 +25,7 @@ step() {
 cd "$ROOT"
 step "Python 문법 (tools/*.py)" "$PY" -c "import pathlib,sys; [compile(p.read_text(encoding='utf-8'), str(p), 'exec') for p in pathlib.Path('tools').glob('*.py')]"
 step "문서 lint" "$PY" tools/docs_lint.py
+step "주석 lint" "$PY" tools/comment_lint.py
 step "채점기 실행 (runs/2026-09-02)" "$PY" tools/score.py runs/2026-09-02/*.items.csv
 
 if command -v swift >/dev/null 2>&1; then

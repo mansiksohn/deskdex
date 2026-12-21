@@ -1,11 +1,7 @@
 import SwiftUI
 import DeskDexKit
 
-/// "조각 하나를 크게. AI 추정 이름 미리 채움" (`docs/design.md` "명명 스와이프").
-///
-/// 실제 사진 로딩(장면 파일에서 bbox로 크롭)은 이 화면의 범위 밖이다 — 아직
-/// 촬영·저장 파이프라인이 없다. `.derived`/`.specimen`도 지금은
-/// `SilhouetteView`로 대체 표시한다.
+/// 명명 카드. 이미지는 모두 `SilhouetteView`로 그린다(사진 로딩 없음, CURRENT.md §4).
 struct NamingCardView: View {
     var node: Node
     @Binding var draftLabel: String

@@ -37,7 +37,7 @@
 
 | 위치 | 내용 | 검증 |
 |---|---|---|
-| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `NamingQueue`, `BoundingBox`, `NodeCategory`. Foundation만 사용 | CI `swift test`(macOS) |
+| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `NamingQueue`, `BoundingBox`, `NodeCategory`. Foundation만 사용 | CI `swift test`(macOS·Linux 둘 다) |
 | `DeskDexKit/Tests/` | `NamingQueueTests`, `NodeCodableTests` (16개) | CI `swift test`(macOS·Linux 둘 다) |
 | `DeskDexKit/Sources/DeskDexKit/Persistence/` | SwiftData `@Model` | CI 컴파일만 |
 | `App/` | SwiftUI 명명 스와이프 화면, 샘플 데이터 자동 시드 | CI 시뮬레이터 빌드(컴파일만). 화면 동작은 맥의 Xcode에서 [ios/README.md](../ios/README.md) 체크리스트로 |
@@ -50,10 +50,17 @@
 
 - 주 작업 기기는 Windows(Swift 툴체인·Xcode 없음). 맥에서만 되는 일은 [AGENTS.md](../AGENTS.md) §4.
 - Python 3.13, `google-genai`, `pillow`, `python-dotenv`.
-- CI: GitHub Actions `.github/workflows/ci.yml` — `checks`(ubuntu: `tools/dod.sh`. ubuntu 러너엔 Swift가 있어 `swift test`도 돈다. `Persistence/`는 `#if canImport(SwiftData)`로 빠진다),
+- CI: GitHub Actions `.github/workflows/ci.yml` — `checks`(ubuntu: `tools/dod.sh`. 러너에 Swift가 있어 `swift test`도 돈다. `Persistence/`는 `#if canImport(SwiftData)`로 빠진다),
   `ios`(macos: `swift test`, XcodeGen → 시뮬레이터 빌드). 공개 저장소라 macOS 러너도 무료.
 
-## 6. 하지 않기로 한 것
+## 6. 팀 운영
+
+- PM·오케스트레이터는 Orca 봇 `DeskDex-bot`, 소통은 Slack `#deskdex`. 개발 워커는 작업마다 Orca 워크트리
+  (`D:/orca/workspaces/deskdex/<이름>`)에서 브랜치·PR로 일하고, CI 초록 + 오너 승인 후 머지한다. 세부는 [TEAM.md](TEAM.md).
+- GitHub 라벨: `task`, `review`, `needs-mac`.
+- 봇 생성·Slack 채널 연결은 오너가 Orca에서 한다. 봇 `SOUL.md` 원본은 TEAM.md §6.
+
+## 7. 하지 않기로 한 것
 
 재제안하지 않는다. 바꾸려면 DECISIONS.md에 새 결정을 남긴다.
 
@@ -61,11 +68,12 @@
 - 퇴장(`status='gone'`) 자동 판정 — [scene-schema §12](scene-schema.md)
 - 장소별 도감 분리(도감은 사용자 단위 하나) — [design.md](design.md) "도감의 범위"
 
-## 7. 파일 맵
+## 8. 파일 맵
 
 | 경로 | 역할 |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md` | 작업 규칙·함정, 문서 안내 |
+| `AGENTS.md`, `CLAUDE.md` | 작업 규칙·문서 안내·주석 규칙·함정(CLAUDE.md는 AGENTS.md를 불러오기만) |
+| `docs/TEAM.md` | 팀 구성, Slack·이슈·PR 흐름, iOS 제약, 봇 SOUL 원본 |
 | `docs/CURRENT.md` | 이 문서(현재 상태, 덮어쓰기) |
 | `docs/DECISIONS.md` | 결정 로그(append-only) |
 | `docs/WHY.md` | 제품의 이유, 하지 않을 것, v0 성공 판정 |
@@ -75,7 +83,9 @@
 | `tools/score.py` | 손으로 채운 items.csv에서 §9 지표 채점 |
 | `tools/visualize_crops.py` | bbox 오버레이, 물건별 크롭, crop 판정용 카드 뷰어 HTML |
 | `tools/docs_lint.py` | 문서 lint(CURRENT 줄 수, DECISIONS 형식, 상대 링크) |
+| `tools/comment_lint.py` | 주석 lint(연속 4줄 이하, 변천사 표지 금지) |
 | `tools/dod.sh` | 완료 확인을 한 번에 |
+| `.github/pull_request_template.md` | PR 체크리스트(이슈, CI, 맥 확인 항목) |
 | `tools/hooks/`, `.claude/settings.json` | Claude Code hook: 세션 시작 브리핑, 문서 없는 코드 커밋 차단 |
 | `runs/` | 실측 결과(사진 제외) |
 | `scratch/` | 실험 사진(gitignore) |
