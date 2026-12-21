@@ -21,7 +21,7 @@ files = subprocess.run(["git", "-C", str(ROOT), "ls-files", "*.swift", "tools/*.
 errors = []
 for rel in files:
     path = ROOT / rel
-    if not path.exists():
+    if not path.exists() or path.resolve() == pathlib.Path(__file__).resolve():
         continue
     mark = LINE_COMMENT[path.suffix]
     lines = path.read_text(encoding="utf-8").splitlines()
