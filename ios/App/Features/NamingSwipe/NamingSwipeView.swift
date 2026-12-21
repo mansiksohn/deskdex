@@ -1,10 +1,7 @@
 import SwiftUI
 import DeskDexKit
 
-/// `docs/design.md` "2. 명명 스와이프" — "실사용 시간의 대부분이 여기 쓰인다.
-/// UX 승부처." 그래서 상호작용을 최대한 줄였다: 카드를 오른쪽으로 밀거나
-/// 버튼 두 개(맞음 / 나중에)면 끝난다. 별도 편집 화면은 없다 — 이름 칸을
-/// 고친 채로 "맞음"을 누르면 그게 수정이다.
+/// 명명 스와이프. 오른쪽으로 밀거나 맞음/나중에 두 버튼뿐이고, 이름 칸을 고친 채 "맞음"이 곧 수정이다.
 struct NamingSwipeView: View {
     @ObservedObject var viewModel: NamingSwipeViewModel
     @State private var dragOffset: CGSize = .zero

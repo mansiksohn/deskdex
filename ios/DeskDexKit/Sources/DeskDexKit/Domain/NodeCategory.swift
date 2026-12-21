@@ -1,9 +1,6 @@
 import Foundation
 
-/// 닫힌 카테고리 집합. **`docs/scene-schema.md` §2의 20종과 1:1로 일치해야 한다.**
-/// 그쪽을 늘리면(예: unknown 비율이 15%를 넘어 항목을 추가하는 경우) 여기도 같이 늘린다.
-///
-/// `rawValue`는 VLM 출력 JSON의 문자열 그대로다 — 파싱 경계에서 변환하지 않는다.
+/// scene-schema §2의 20종과 1:1로 일치해야 한다. `rawValue`는 VLM 출력 문자열 그대로다.
 public enum NodeCategory: String, Codable, CaseIterable, Equatable, Hashable, Sendable, Identifiable {
     case input
     case display
@@ -28,8 +25,7 @@ public enum NodeCategory: String, Codable, CaseIterable, Equatable, Hashable, Se
 
     public var id: String { rawValue }
 
-    /// 명명 스와이프의 카테고리 칩에 쓰는 한국어 라벨.
-    /// `docs/scene-schema.md` §2 표의 한글 범위 설명에서 대표 단어만 뽑았다.
+    /// 카테고리 칩의 한국어 라벨.
     public var displayName: String {
         switch self {
         case .input: return "입력기기"
