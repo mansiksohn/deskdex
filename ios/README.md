@@ -1,14 +1,14 @@
-# DeskDex iOS — 데이터 모델 + 명명 스와이프 + 도감
+# DeskDex iOS — 데이터 모델 + 명명 스와이프 + 도감 + 검색
 
-`docs/design.md` 착수 순서 3·4번. `docs/scene-schema.md`(장면 파싱, 백엔드)와는
+`docs/design.md` 착수 순서 3~5번. `docs/scene-schema.md`(장면 파싱, 백엔드)와는
 독립적으로 진행했다 — 이 단계는 노드가 이미 있다고 가정하고 저장·명명·도감
-표시만 다룬다. 장면 촬영 → 노드 생성 파이프라인은 아직 없다.
+표시·검색만 다룬다. 장면 촬영 → 노드 생성 파이프라인은 아직 없다.
 
 ## 검증 상태
 
 | 위치 | 내용 | 검증 |
 |---|---|---|
-| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`, `NamingQueue` 등. Foundation만 쓰는 순수 로직 | CI `swift test` (macOS·Linux) |
+| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`, `NodeSearch`, `NamingQueue` 등. Foundation만 쓰는 순수 로직 | CI `swift test` (macOS·Linux) |
 | `DeskDexKit/Tests/` | 위 로직의 XCTest | CI `swift test` |
 | `DeskDexKit/Sources/DeskDexKit/Persistence/` | SwiftData `@Model` | CI 컴파일만 |
 | `App/` | SwiftUI 화면 | CI 시뮬레이터 빌드(컴파일만). 동작은 맥에서 아래 체크리스트로 |
@@ -65,6 +65,20 @@ open DeskDex.xcodeproj
 - [ ] 모두 확정하면 "이름 붙일 카드" 버튼이 사라진다
 - [ ] 다크 모드와 큰 글자 크기에서도 카드가 깨지지 않는다
 
+### 검색 · 유령 노드
+
+- [ ] 도감 홈 상단에 검색창이 항상 보이고, 지우거나 취소하면 도감으로 돌아온다
+- [ ] 이름(`머그` → #7), 메모(`도쿄` → #7), 카테고리(`케이블` → #6),
+      소문자(`sf` → #4), 띄어쓰기 없이(`노트북거치대` → #5) 모두 찾는다
+- [ ] `마우스`를 찾으면 #10이 "퇴장" 구획에 회색 + "퇴장" 라벨로 나온다
+- [ ] 결과 줄에 도감번호·이름·카드 상태가 보인다
+- [ ] 없는 물건(`우산`)을 찾으면 "찾으면 어디 있었는지 알려주세요"와 등록 버튼이 뜬다
+- [ ] 버튼을 한 번 누르면 "#12 우산 카드를 도감에 올렸다" 안내와 함께 결과에 나온다.
+      빠르게 두 번 눌러도 한 장만 생긴다
+- [ ] 검색을 취소하면 도감에 #12가 실루엣 + "찾는 중"으로 보이고 분모가 1 늘어난다
+- [ ] 앱을 껐다 켜도 #12가 남아 있다 (SwiftData 영속화)
+- [ ] 공백만 입력하면 도감이 그대로 보인다
+
 ### 명명 스와이프
 
 - [ ] `#1 흰색 원통형 물체`처럼 "확인 필요" 배지 붙은 게 먼저 나온다
@@ -89,5 +103,7 @@ open DeskDex.xcodeproj
   있지 않는다 (`{ type: 'none' }`). `SilhouetteView.swift` 코드 주석 참조.
 - **도감에 장소 필터와 단기 하위 목표가 없다.** 장소는 `Scene`에만 있고 노드에서
   찾아갈 길이 `.derived` 이미지뿐이라, 촬영 파이프라인이 생긴 뒤에 붙인다.
-- **유령 노드, 퇴장 확인 큐 UI가 없다.** 데이터 모델(`NodeStatus`,
+- **유령 노드는 등록까지만 된다.** 찾았을 때 위치를 적는 화면과 다음 장면 촬영에서의
+  매칭은 아직 없다.
+- **퇴장 확인 큐 UI가 없다.** 데이터 모델(`NodeStatus`,
   `missedCount`)은 있지만 그걸 다루는 화면은 아직 없다.

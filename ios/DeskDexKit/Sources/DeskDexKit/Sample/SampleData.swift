@@ -92,7 +92,8 @@ public enum SampleData {
             category: .drinkware,
             zone: .hot,
             support: .desk,
-            image: .specimen(fileID: UUID())
+            image: .specimen(fileID: UUID()),
+            note: "도쿄 여행에서 샀다"
         ),
         // 펜꽂이 군집에서 따로 기록한 물건 둘.
         Node(
