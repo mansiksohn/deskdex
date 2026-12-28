@@ -186,7 +186,7 @@ def signals(scenes):
 def estimate(scenes):
     head = [s["name"] for s in scenes]
     counts = [tally(s["items"], "category") for s in scenes]
-    cats = sorted({k for c in counts for k in c if c[k]}, key=lambda k: -max(c[k] for c in counts))
+    cats = sorted({k for c in counts for k in c if c[k]}, key=lambda k: (-max(c[k] for c in counts), CATEGORY.get(k, k)))
     rows = [("분류", *head), ("---", *["---:"] * len(head))]
     rows += [(CATEGORY.get(k, k), *[str(c[k]) for c in counts]) for k in cats]
     rows += [
