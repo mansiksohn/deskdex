@@ -17,6 +17,8 @@ public enum SampleData {
         ]
     )
 
+    private static let penHolderID = UUID()
+
     public static let nodes: [Node] = [
         // needsInput 예시 — 색만 보고는 정체를 모르는 것.
         Node(
@@ -39,6 +41,7 @@ public enum SampleData {
             image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.28, y0: 0.6, x1: 0.4, y1: 0.78))
         ),
         Node(
+            id: penHolderID,
             dexNo: 3,
             kind: .cluster,
             labelAI: "검은 펜꽂이",
@@ -78,6 +81,66 @@ public enum SampleData {
             support: .raised,
             needsInput: true,
             image: .none
+        ),
+        // 개별 촬영까지 끝난 표본.
+        Node(
+            dexNo: 7,
+            kind: .object,
+            label: "고양이 머그",
+            labelAI: "흰색 머그컵",
+            labelStatus: .confirmed,
+            category: .drinkware,
+            zone: .hot,
+            support: .desk,
+            image: .specimen(fileID: UUID())
+        ),
+        // 펜꽂이 군집에서 따로 기록한 물건 둘.
+        Node(
+            dexNo: 8,
+            kind: .object,
+            parentID: penHolderID,
+            label: "파란 만년필",
+            labelAI: "파란 펜",
+            labelStatus: .confirmed,
+            category: .writing,
+            zone: .hot,
+            support: .raised,
+            image: .specimen(fileID: UUID())
+        ),
+        Node(
+            dexNo: 9,
+            kind: .object,
+            parentID: penHolderID,
+            label: "15cm 자",
+            labelAI: "투명 자",
+            labelStatus: .confirmed,
+            category: .tool,
+            zone: .hot,
+            support: .raised,
+            image: .none
+        ),
+        // 퇴장 — 번호는 유지된다.
+        Node(
+            dexNo: 10,
+            kind: .object,
+            label: "낡은 유선 마우스",
+            labelAI: "검은 마우스",
+            labelStatus: .confirmed,
+            category: .input,
+            status: .gone,
+            image: .specimen(fileID: UUID()),
+            departedAt: .now
+        ),
+        Node(
+            dexNo: 11,
+            kind: .object,
+            label: "다 쓴 탁상 달력",
+            labelAI: "탁상 달력",
+            labelStatus: .confirmed,
+            category: .paper,
+            status: .gone,
+            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.72, y0: 0.2, x1: 0.84, y1: 0.36)),
+            departedAt: .now
         ),
     ]
 }

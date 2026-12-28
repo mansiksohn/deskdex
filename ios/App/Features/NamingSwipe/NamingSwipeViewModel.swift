@@ -4,7 +4,7 @@ import DeskDexKit
 
 /// `NamingQueue`를 화면에 잇는 얇은 층. 저장은 `onCommit`으로 주입받아 SwiftData를 모른다.
 @MainActor
-final class NamingSwipeViewModel: ObservableObject {
+final class NamingSwipeViewModel: ObservableObject, Identifiable {
     @Published private(set) var queue: NamingQueue
     @Published var draftLabel: String = ""
     @Published var draftCategory: NodeCategory = .unknown
