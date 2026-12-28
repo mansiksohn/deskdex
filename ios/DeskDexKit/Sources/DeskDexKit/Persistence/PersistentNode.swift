@@ -32,6 +32,10 @@ public final class PersistentNode {
     public var imageBBoxY1: Double?
     public var imageFileID: UUID?
     public var cropQuality: Double?
+    public var sceneBBoxX0: Double?
+    public var sceneBBoxY0: Double?
+    public var sceneBBoxX1: Double?
+    public var sceneBBoxY1: Double?
 
     public var note: String
     public var discoveredAt: Date
@@ -55,6 +59,10 @@ public final class PersistentNode {
         missedCount = node.missedCount
         needsInput = node.needsInput
         cropQuality = node.cropQuality
+        sceneBBoxX0 = node.sceneBBox?.x0
+        sceneBBoxY0 = node.sceneBBox?.y0
+        sceneBBoxX1 = node.sceneBBox?.x1
+        sceneBBoxY1 = node.sceneBBox?.y1
         note = node.note
         discoveredAt = node.discoveredAt
         departedAt = node.departedAt
@@ -94,6 +102,7 @@ public final class PersistentNode {
                 fileID: imageFileID
             ),
             cropQuality: cropQuality,
+            sceneBBox: PersistentNode.bbox(sceneBBoxX0, sceneBBoxY0, sceneBBoxX1, sceneBBoxY1),
             note: note,
             discoveredAt: discoveredAt,
             departedAt: departedAt
@@ -119,6 +128,10 @@ public final class PersistentNode {
         missedCount = node.missedCount
         needsInput = node.needsInput
         cropQuality = node.cropQuality
+        sceneBBoxX0 = node.sceneBBox?.x0
+        sceneBBoxY0 = node.sceneBBox?.y0
+        sceneBBoxX1 = node.sceneBBox?.x1
+        sceneBBoxY1 = node.sceneBBox?.y1
         note = node.note
         discoveredAt = node.discoveredAt
         departedAt = node.departedAt
@@ -148,6 +161,11 @@ public final class PersistentNode {
         }
     }
 
+    private static func bbox(_ x0: Double?, _ y0: Double?, _ x1: Double?, _ y1: Double?) -> BoundingBox? {
+        guard let x0, let y0, let x1, let y1 else { return nil }
+        return BoundingBox(x0: x0, y0: y0, x1: x1, y1: y1)
+    }
+
     private static func unflatten(
         kind: String, sceneID: UUID?,
         x0: Double?, y0: Double?, x1: Double?, y1: Double?,
@@ -155,8 +173,8 @@ public final class PersistentNode {
     ) -> NodeImage {
         switch kind {
         case "derived":
-            if let sceneID, let x0, let y0, let x1, let y1 {
-                return .derived(sceneID: sceneID, bbox: BoundingBox(x0: x0, y0: y0, x1: x1, y1: y1))
+            if let sceneID, let bbox = PersistentNode.bbox(x0, y0, x1, y1) {
+                return .derived(sceneID: sceneID, bbox: bbox)
             }
             return .none // 손상된 레코드 방어. 정상 경로에서는 오지 않는다
         case "specimen":

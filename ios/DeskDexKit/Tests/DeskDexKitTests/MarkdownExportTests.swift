@@ -77,6 +77,13 @@ final class MarkdownExportTests: XCTestCase {
         """)
     }
 
+    func testSpecimen_writesSceneBBox() {
+        var specimen = node(image: .specimen(fileID: UUID()))
+        XCTAssertFalse(MarkdownExport.contents(of: specimen).contains("scene_bbox"))
+        specimen.sceneBBox = BoundingBox(x0: 0.1, y0: 0.2, x1: 0.3, y1: 0.4)
+        XCTAssertTrue(MarkdownExport.contents(of: specimen).contains("\nscene_bbox: [0.1, 0.2, 0.3, 0.4]\n"))
+    }
+
     func testEmptyNote_endsAfterFrontmatter() {
         XCTAssertTrue(MarkdownExport.contents(of: node()).hasSuffix("\n---\n"))
     }

@@ -100,6 +100,7 @@ public enum SampleData {
             zone: .hot,
             support: .desk,
             image: .specimen(fileID: UUID()),
+            sceneBBox: BoundingBox(x0: 0.44, y0: 0.62, x1: 0.54, y1: 0.8),
             note: "도쿄 여행에서 샀다"
         ),
         // 펜꽂이 군집에서 따로 기록한 물건 둘.
@@ -113,7 +114,8 @@ public enum SampleData {
             category: .writing,
             zone: .hot,
             support: .raised,
-            image: .specimen(fileID: UUID())
+            image: .specimen(fileID: UUID()),
+            sceneBBox: BoundingBox(x0: 0.05, y0: 0.36, x1: 0.07, y1: 0.52)
         ),
         Node(
             dexNo: 9,
@@ -137,6 +139,7 @@ public enum SampleData {
             category: .input,
             status: .gone,
             image: .specimen(fileID: UUID()),
+            sceneBBox: BoundingBox(x0: 0.72, y0: 0.72, x1: 0.79, y1: 0.82),
             departedAt: .now
         ),
         Node(

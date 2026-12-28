@@ -86,6 +86,9 @@ public struct Node: Identifiable, Codable, Equatable, Sendable {
     /// 장면 크롭의 품질(0~1, scene-schema §4). 장면에서 나오지 않았거나 모르면 nil.
     public var cropQuality: Double?
 
+    /// 표본이 되기 전 장면에서의 bbox. 표본도 크기순으로 놓으려고 남긴다. 장면에서 나오지 않았으면 nil.
+    public var sceneBBox: BoundingBox?
+
     /// 자유 메모, 마크다운.
     public var note: String
 
@@ -111,6 +114,7 @@ public struct Node: Identifiable, Codable, Equatable, Sendable {
         needsInput: Bool = false,
         image: NodeImage = .none,
         cropQuality: Double? = nil,
+        sceneBBox: BoundingBox? = nil,
         note: String = "",
         discoveredAt: Date = .now,
         departedAt: Date? = nil
@@ -133,8 +137,28 @@ public struct Node: Identifiable, Codable, Equatable, Sendable {
         self.needsInput = needsInput
         self.image = image
         self.cropQuality = cropQuality
+        self.sceneBBox = sceneBBox
         self.note = note
         self.discoveredAt = discoveredAt
         self.departedAt = departedAt
+    }
+}
+
+extension Node {
+    /// 크기 비교에 쓸 장면 bbox. 실루엣이거나 장면에서 나오지 않은 표본이면 nil.
+    public var sizeBBox: BoundingBox? {
+        switch image {
+        case .none: return nil
+        case let .derived(_, bbox): return bbox
+        case .specimen: return sceneBBox
+        }
+    }
+
+    /// 개별 촬영으로 표본을 얻는다. 이미지를 바꿀 때 이걸 거쳐야 장면 bbox가 남는다.
+    public func captured(specimen fileID: UUID) -> Node {
+        var node = self
+        node.sceneBBox = sizeBBox ?? sceneBBox
+        node.image = .specimen(fileID: fileID)
+        return node
     }
 }

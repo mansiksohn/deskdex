@@ -54,10 +54,11 @@ public struct NamingQueue {
 }
 
 /// 명명 완주율(WHY.md v0 성공 판정 1번). 분모에 확정 노드가 들어가 큐와 분리했다.
+/// 유령 노드는 장면이 아니라 사용자가 이름부터 적어 만든 것이라 세지 않는다.
 public enum NamingCompletion {
-    /// `nodes`는 확정된 것을 포함한 전체. 활성 노드가 없으면 nil.
+    /// `nodes`는 확정된 것을 포함한 전체. 셀 노드가 없으면 nil.
     public static func rate(of nodes: [Node]) -> Double? {
-        let active = nodes.filter { $0.status == .active }
+        let active = nodes.filter { $0.status == .active && !$0.isGhost }
         guard !active.isEmpty else { return nil }
         let confirmed = active.filter { $0.labelStatus == .confirmed }.count
         return Double(confirmed) / Double(active.count)
