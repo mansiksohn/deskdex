@@ -4,6 +4,7 @@ import DeskDexKit
 /// 명명 스와이프. 오른쪽으로 밀거나 맞음/나중에 두 버튼뿐이고, 이름 칸을 고친 채 "맞음"이 곧 수정이다.
 struct NamingSwipeView: View {
     @ObservedObject var viewModel: NamingSwipeViewModel
+    var onClose: () -> Void
     @State private var dragOffset: CGSize = .zero
 
     private let confirmThreshold: CGFloat = 120
@@ -39,6 +40,8 @@ struct NamingSwipeView: View {
             Text("\(viewModel.remainingCount)개 남음")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+            Button("닫기", action: onClose)
+                .padding(.leading, 8)
         }
         .padding(.horizontal, 20)
     }
@@ -71,6 +74,9 @@ struct NamingSwipeView: View {
                 .foregroundStyle(.green)
             Text("이번 명명 큐를 다 봤다")
                 .font(.headline)
+            Button("도감으로", action: onClose)
+                .buttonStyle(.borderedProminent)
+                .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -97,6 +103,10 @@ struct NamingSwipeView: View {
 
 #Preview {
     NamingSwipeView(
-        viewModel: NamingSwipeViewModel(candidates: SampleData.nodes, onCommit: { _ in })
+        viewModel: NamingSwipeViewModel(
+            candidates: Catalog(nodes: SampleData.nodes).namingCandidates,
+            onCommit: { _ in }
+        ),
+        onClose: {}
     )
 }

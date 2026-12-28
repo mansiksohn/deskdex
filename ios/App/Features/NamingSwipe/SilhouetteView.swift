@@ -5,18 +5,21 @@ import DeskDexKit
 struct SilhouetteView: View {
     var category: NodeCategory
 
-    private var aspectRatio: CGFloat {
-        switch category {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(Color.primary.opacity(0.16))
+            .aspectRatio(category.placeholderAspectRatio, contentMode: .fit)
+    }
+}
+
+extension NodeCategory {
+    /// 사진 대신 그리는 자리표시자의 가로/세로 비율.
+    var placeholderAspectRatio: CGFloat {
+        switch self {
         case .display, .book, .paper, .textile: return 0.75
         case .cablePower, .writing: return 1.6
         default: return 1.0
         }
-    }
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .fill(Color.primary.opacity(0.16))
-            .aspectRatio(aspectRatio, contentMode: .fit)
     }
 }
 

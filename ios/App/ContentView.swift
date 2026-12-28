@@ -2,35 +2,37 @@ import SwiftUI
 import SwiftData
 import DeskDexKit
 
-/// 앱 루트. 지금은 명명 스와이프 하나이고, 저장소가 비어 있으면 `SampleData`로 채운다.
+/// 앱 루트. 도감(홈)을 띄우고 명명 스와이프를 그 위에 연다. 저장소가 비어 있으면 `SampleData`로 채운다.
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @State private var viewModel: NamingSwipeViewModel?
+    @Query(sort: \PersistentNode.dexNo) private var records: [PersistentNode]
+    @State private var isReady = false
+    @State private var namingSession: NamingSwipeViewModel?
 
     var body: some View {
+        let catalog = Catalog(nodes: records.map { $0.toDomain() })
         Group {
-            if let viewModel {
-                NamingSwipeView(viewModel: viewModel)
+            if isReady {
+                CatalogView(catalog: catalog) {
+                    startNaming(catalog.namingCandidates)
+                }
             } else {
                 ProgressView()
             }
         }
         .task {
-            guard viewModel == nil else { return }
+            guard !isReady else { return }
             seedSampleDataIfEmpty()
-            viewModel = makeViewModel()
+            isReady = true
+        }
+        .fullScreenCover(item: $namingSession) { session in
+            NamingSwipeView(viewModel: session) { namingSession = nil }
         }
     }
 
-    /// 세션 시작 시점의 스냅샷. 스와이프 중에 큐가 다시 섞이지 않게 `@Query`로 실시간 반영하지 않는다.
-    private func makeViewModel() -> NamingSwipeViewModel {
-        let descriptor = FetchDescriptor<PersistentNode>(
-            predicate: #Predicate<PersistentNode> { record in
-                record.statusRaw == "active" && record.labelStatusRaw != "confirmed"
-            }
-        )
-        let records = (try? modelContext.fetch(descriptor)) ?? []
-        return NamingSwipeViewModel(candidates: records.map { $0.toDomain() }, onCommit: commit)
+    /// 여는 시점의 스냅샷을 넘긴다. 스와이프 중에 큐가 `@Query` 갱신으로 다시 섞이지 않는다.
+    private func startNaming(_ candidates: [Node]) {
+        namingSession = NamingSwipeViewModel(candidates: candidates, onCommit: commit)
     }
 
     private func commit(_ node: Node) {
