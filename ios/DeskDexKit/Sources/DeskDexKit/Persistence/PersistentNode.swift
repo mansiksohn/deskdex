@@ -31,6 +31,7 @@ public final class PersistentNode {
     public var imageBBoxX1: Double?
     public var imageBBoxY1: Double?
     public var imageFileID: UUID?
+    public var cropQuality: Double?
 
     public var note: String
     public var discoveredAt: Date
@@ -53,6 +54,7 @@ public final class PersistentNode {
         statusRaw = node.status.rawValue
         missedCount = node.missedCount
         needsInput = node.needsInput
+        cropQuality = node.cropQuality
         note = node.note
         discoveredAt = node.discoveredAt
         departedAt = node.departedAt
@@ -91,6 +93,7 @@ public final class PersistentNode {
                 x0: imageBBoxX0, y0: imageBBoxY0, x1: imageBBoxX1, y1: imageBBoxY1,
                 fileID: imageFileID
             ),
+            cropQuality: cropQuality,
             note: note,
             discoveredAt: discoveredAt,
             departedAt: departedAt
@@ -115,6 +118,7 @@ public final class PersistentNode {
         statusRaw = node.status.rawValue
         missedCount = node.missedCount
         needsInput = node.needsInput
+        cropQuality = node.cropQuality
         note = node.note
         discoveredAt = node.discoveredAt
         departedAt = node.departedAt

@@ -21,6 +21,17 @@ final class NodeCodableTests: XCTestCase {
         XCTAssertEqual(try roundTrip(node), node)
     }
 
+    func testDecode_withoutCropQuality_isNil() throws {
+        let node = Node(dexNo: 1, kind: .object, labelAI: "머그", category: .drinkware, cropQuality: 0.7)
+        XCTAssertEqual(try roundTrip(node), node)
+
+        let data = try JSONEncoder().encode(node)
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertNotNil(json.removeValue(forKey: "cropQuality"))
+        let old = try JSONDecoder().decode(Node.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(old.cropQuality)
+    }
+
     func testRoundTrip_imageSpecimen() throws {
         let node = Node(
             dexNo: 3, kind: .object, labelAI: "키보드", category: .input,

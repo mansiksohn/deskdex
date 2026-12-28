@@ -20,7 +20,7 @@ public enum SampleData {
     private static let penHolderID = UUID()
 
     public static let nodes: [Node] = [
-        // needsInput 예시 — 색만 보고는 정체를 모르는 것.
+        // needsInput 예시 — 색만 보고는 정체를 모르는 것. 크롭 품질이 낮아 그리드에서 빠진다.
         Node(
             dexNo: 1,
             kind: .object,
@@ -29,7 +29,8 @@ public enum SampleData {
             zone: .warm,
             support: .desk,
             needsInput: true,
-            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.05, y0: 0.55, x1: 0.12, y1: 0.7))
+            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.05, y0: 0.55, x1: 0.12, y1: 0.7)),
+            cropQuality: 0.52
         ),
         Node(
             dexNo: 2,
@@ -38,7 +39,8 @@ public enum SampleData {
             category: .drinkware,
             zone: .hot,
             support: .desk,
-            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.28, y0: 0.6, x1: 0.4, y1: 0.78))
+            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.28, y0: 0.6, x1: 0.4, y1: 0.78)),
+            cropQuality: 0.88
         ),
         Node(
             id: penHolderID,
@@ -50,7 +52,8 @@ public enum SampleData {
             support: .desk,
             memberCount: 12,
             activity: "필기",
-            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.02, y0: 0.35, x1: 0.14, y1: 0.6))
+            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.02, y0: 0.35, x1: 0.14, y1: 0.6)),
+            cropQuality: 0.81
         ),
         Node(
             dexNo: 4,
@@ -59,7 +62,9 @@ public enum SampleData {
             category: .book,
             zone: .cold,
             support: .vertical,
-            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.02, y0: 0.02, x1: 0.14, y1: 0.15))
+            missedCount: 3, // "아직 있나요?" 확인 큐 예시
+            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.02, y0: 0.02, x1: 0.14, y1: 0.15)),
+            cropQuality: 0.74
         ),
         Node(
             dexNo: 5,
@@ -70,7 +75,9 @@ public enum SampleData {
             category: .storage,
             zone: .hot,
             support: .raised,
-            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.62, y0: 0.5, x1: 0.85, y1: 0.7))
+            missedCount: 4,
+            image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.62, y0: 0.5, x1: 0.85, y1: 0.7)),
+            cropQuality: 0.93
         ),
         // 이미지가 없는 예시 — crop_quality 미달로 실루엣만 있는 상태.
         Node(
@@ -92,7 +99,8 @@ public enum SampleData {
             category: .drinkware,
             zone: .hot,
             support: .desk,
-            image: .specimen(fileID: UUID())
+            image: .specimen(fileID: UUID()),
+            note: "도쿄 여행에서 샀다"
         ),
         // 펜꽂이 군집에서 따로 기록한 물건 둘.
         Node(
@@ -140,6 +148,7 @@ public enum SampleData {
             category: .paper,
             status: .gone,
             image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.72, y0: 0.2, x1: 0.84, y1: 0.36)),
+            cropQuality: 0.70,
             departedAt: .now
         ),
     ]

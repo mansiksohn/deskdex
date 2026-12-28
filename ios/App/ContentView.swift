@@ -13,9 +13,12 @@ struct ContentView: View {
         let catalog = Catalog(nodes: records.map { $0.toDomain() })
         Group {
             if isReady {
-                CatalogView(catalog: catalog) {
-                    startNaming(catalog.namingCandidates)
-                }
+                CatalogView(
+                    catalog: catalog,
+                    onStartNaming: { startNaming(catalog.namingCandidates) },
+                    onAddGhost: addGhost,
+                    onUpdate: update
+                )
             } else {
                 ProgressView()
             }
@@ -46,6 +49,36 @@ struct ContentView: View {
             modelContext.insert(PersistentNode(node: node))
         }
         try? modelContext.save()
+    }
+
+    private struct MissingRecord: Error {}
+
+    private func update(_ id: UUID, _ change: (Node) -> Node) throws {
+        let descriptor = FetchDescriptor<PersistentNode>(
+            predicate: #Predicate<PersistentNode> { $0.id == id }
+        )
+        guard let record = try modelContext.fetch(descriptor).first else { throw MissingRecord() }
+        record.update(from: change(record.toDomain()))
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
+    }
+
+    /// 연달아 눌러도 번호나 이름이 겹치지 않게 저장소를 새로 읽어 만든다.
+    private func addGhost(named query: String) throws -> Node? {
+        let stored = try modelContext.fetch(FetchDescriptor<PersistentNode>())
+        guard let ghost = Catalog(nodes: stored.map { $0.toDomain() }).makeGhost(named: query) else { return nil }
+        modelContext.insert(PersistentNode(node: ghost))
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
+        return ghost
     }
 
     private func seedSampleDataIfEmpty() {
