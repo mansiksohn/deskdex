@@ -1,9 +1,7 @@
 import XCTest
 @testable import DeskDexKit
 
-/// `NodeImage`는 연관값 있는 열거형의 `Codable` 자동 합성(SE-0295)에 기댄다.
-/// 컴파일러가 지원하는지 이 환경(Swift 툴체인 없음)에서는 확인 못 했으므로
-/// 세 케이스 왕복 인코딩을 직접 돈다.
+/// `NodeImage`는 연관값 열거형의 `Codable` 자동 합성(SE-0295)에 기대므로 세 케이스를 왕복시켜 본다.
 final class NodeCodableTests: XCTestCase {
     private func roundTrip(_ node: Node) throws -> Node {
         let data = try JSONEncoder().encode(node)

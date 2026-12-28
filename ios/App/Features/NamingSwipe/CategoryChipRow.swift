@@ -1,10 +1,7 @@
 import SwiftUI
 import DeskDexKit
 
-/// 카테고리는 명명 스와이프의 두 필수 필드 중 하나다 (`docs/design.md`
-/// "필수 필드는 이름과 카테고리뿐"). 폼의 드롭다운이 아니라 가로 스크롤
-/// 칩으로 둔 것은 같은 문서의 "폼 채우기로 만들지 않는다"를 따른 것 —
-/// 탭 한 번으로 끝나야 목표 시간(조각당 2초)에 들어간다.
+/// 카테고리 칩. 드롭다운 대신 탭 한 번으로 끝나게 했다(조각당 2초 목표).
 struct CategoryChipRow: View {
     @Binding var selection: NodeCategory
 

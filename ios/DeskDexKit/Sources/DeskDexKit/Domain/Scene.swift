@@ -43,10 +43,7 @@ public struct ScreenMask: Codable, Equatable, Sendable {
     }
 }
 
-/// `docs/design.md` "Scene"의 Swift 표현.
-///
-/// `place`가 매칭·진행률의 장소 필터 근거다 (`docs/design.md` "도감의 범위") —
-/// 노드는 사용자 단위 하나의 도감이고, 장소는 여기에만 붙는다.
+/// design.md "Scene"의 값 타입. 장소(`place`)는 노드가 아니라 여기에만 붙는다(design.md "도감의 범위").
 public struct Scene: Identifiable, Codable, Equatable, Sendable {
     public var id: UUID
     public var capturedAt: Date

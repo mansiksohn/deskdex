@@ -1,12 +1,6 @@
 import Foundation
 
-/// 미리보기·수동 QA용 고정 데이터. 실제 장면 파싱 파이프라인(백엔드,
-/// `docs/scene-schema.md`)이 아직 없어 이걸로 명명 스와이프 화면을 돌려본다.
-///
-/// 물건은 지어낸 것이 아니라 이 프로젝트를 시작하며 실제로 받은 사무실 책상
-/// 사진(§ 관측 기록, `docs/scene-schema.md` §11)에서 가져왔다 — 티팟, 펜꽂이,
-/// 파티션 엽서처럼 이 스키마를 실제로 고치게 만든 물건들이라 카테고리·
-/// support 조합이 인위적이지 않다.
+/// 미리보기·수동 QA용 고정 데이터. 실제 책상 사진(scene-schema §11)에 찍힌 물건으로 골랐다.
 public enum SampleData {
     public static let scene = Scene(
         place: "office",

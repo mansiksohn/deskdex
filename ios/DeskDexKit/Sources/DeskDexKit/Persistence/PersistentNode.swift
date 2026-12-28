@@ -2,17 +2,8 @@ import Foundation
 #if canImport(SwiftData)
 import SwiftData
 
-/// `Node`(도메인 값 타입)의 SwiftData 저장 형태.
-///
-/// 열거형은 원시값(`String`) 컬럼으로, `NodeImage`처럼 연관값이 있는 열거형은
-/// 컬럼을 펼쳐서(`imageKindRaw` + 종류별 필드) 저장한다. SwiftData가 연관값
-/// 있는 열거형이나 값 타입 배열을 속성으로 직접 저장하는 것을 지원하는지는
-/// 버전에 따라 달라 이 환경(Swift 툴체인 없음)에서는 확인할 수 없었다 —
-/// 그래서 가장 보수적인 방식(스칼라만 저장)을 택했다. `docs/design.md`의
-/// "이미지 참조"가 스키마 자체이고, 이 타입은 그 저장 형태일 뿐이다.
-///
-/// 도메인 로직(`NamingQueue` 등)은 이 타입을 직접 만지지 않는다 —
-/// `toDomain()` / `update(from:)`으로만 오간다.
+/// `Node`의 SwiftData 저장 형태. 연관값 있는 열거형은 컬럼을 펼쳐 스칼라로만 저장한다
+/// (DECISIONS.md "SwiftData 저장"). 도메인과는 `toDomain()` / `update(from:)`으로만 오간다.
 @Model
 public final class PersistentNode {
     @Attribute(.unique) public var id: UUID
