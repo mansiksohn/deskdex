@@ -8,6 +8,7 @@ struct CatalogView: View {
     var onAddGhost: (String) throws -> Node?
 
     @State private var query = ""
+    @State private var isExporting = false
     @State private var tab: Tab = .active
     @State private var order: CatalogOrder = .dexNo
 
@@ -36,6 +37,16 @@ struct CatalogView: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: "그거 어디 뒀더라"
             )
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("내보내기", systemImage: "square.and.arrow.up") {
+                        isExporting = true
+                    }
+                }
+            }
+            .sheet(isPresented: $isExporting) {
+                ExportView(catalog: catalog)
+            }
         }
     }
 

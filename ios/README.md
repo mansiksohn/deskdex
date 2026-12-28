@@ -1,14 +1,14 @@
-# DeskDex iOS — 데이터 모델 + 명명 스와이프 + 도감 + 검색
+# DeskDex iOS — 데이터 모델 + 명명 스와이프 + 도감 + 검색 + 내보내기
 
-`docs/design.md` 착수 순서 3~5번. `docs/scene-schema.md`(장면 파싱, 백엔드)와는
+`docs/design.md` 착수 순서 3~6번. `docs/scene-schema.md`(장면 파싱, 백엔드)와는
 독립적으로 진행했다 — 이 단계는 노드가 이미 있다고 가정하고 저장·명명·도감
-표시·검색만 다룬다. 장면 촬영 → 노드 생성 파이프라인은 아직 없다.
+표시·검색·내보내기만 다룬다. 장면 촬영 → 노드 생성 파이프라인은 아직 없다.
 
 ## 검증 상태
 
 | 위치 | 내용 | 검증 |
 |---|---|---|
-| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`, `NodeSearch`, `NamingQueue` 등. Foundation만 쓰는 순수 로직 | CI `swift test` (macOS·Linux) |
+| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`, `NodeSearch`, `NamingQueue`, `GridExport`, `MarkdownExport` 등. Foundation만 쓰는 순수 로직 | CI `swift test` (macOS·Linux) |
 | `DeskDexKit/Tests/` | 위 로직의 XCTest | CI `swift test` |
 | `DeskDexKit/Sources/DeskDexKit/Persistence/` | SwiftData `@Model` | CI 컴파일만 |
 | `App/` | SwiftUI 화면 | CI 시뮬레이터 빌드(컴파일만). 동작은 맥에서 아래 체크리스트로 |
@@ -79,6 +79,19 @@ open DeskDex.xcodeproj
 - [ ] 앱을 껐다 켜도 #12가 남아 있다 (SwiftData 영속화)
 - [ ] 공백만 입력하면 도감이 그대로 보인다
 
+### 내보내기
+
+- [ ] 도감 오른쪽 위 공유 아이콘을 누르면 "내보내기" 시트가 뜬다
+- [ ] 그리드에 6장이 3열 2행으로 놓인다: 표본 #7, #8 다음에 파생 #5, #3, #2, #4(큰 것부터)
+- [ ] "카드 6장 포함, 5장 제외"와 사유별 장수(퇴장 2, 사진 없음 2, 흐릿함 1)가 보인다
+- [ ] "PNG 저장·공유"에서 파일 앱과 사진 앱에 저장되고, 열었을 때 깨지지 않는다
+      (사진 앱은 처음 한 번 권한을 묻는다)
+- [ ] 다크 모드에서도 PNG 바탕이 밝다
+- [ ] 마크다운에 `001-흰색 원통형 물체.md`부터 11개가 보이고, 펼치면 프론트매터가 나온다.
+      `007-고양이 머그.md` 본문에 메모가 있다
+- [ ] "파일 11개 저장·공유"로 파일 앱에 저장하면 한글 이름과 내용이 그대로다
+- [ ] 이전 버전 저장소가 있는 기기에서 업데이트해도 앱이 뜬다 (`cropQuality` 컬럼 추가)
+
 ### 명명 스와이프
 
 - [ ] `#1 흰색 원통형 물체`처럼 "확인 필요" 배지 붙은 게 먼저 나온다
@@ -105,5 +118,9 @@ open DeskDex.xcodeproj
   찾아갈 길이 `.derived` 이미지뿐이라, 촬영 파이프라인이 생긴 뒤에 붙인다.
 - **유령 노드는 등록까지만 된다.** 찾았을 때 위치를 적는 화면과 다음 장면 촬영에서의
   매칭은 아직 없다.
+- **마크다운은 낱개 파일로 나간다.** `docs/design.md`의 `assets/` 이미지 동봉과 전체 zip은
+  사진 파이프라인이 생긴 뒤에 붙인다.
+- **표본의 크기를 모른다.** 그리드의 크기순은 파생 이미지의 bbox 면적이고, bbox가 없는
+  표본은 맨 앞에 도감번호순으로 놓인다.
 - **퇴장 확인 큐 UI가 없다.** 데이터 모델(`NodeStatus`,
   `missedCount`)은 있지만 그걸 다루는 화면은 아직 없다.

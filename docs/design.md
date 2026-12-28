@@ -35,6 +35,7 @@ Node
   discovered_at   최초 발견 (dex_no 근거)
   departed_at     퇴장. status='gone'일 때만
   image           아래 참조
+  crop_quality    장면 크롭 품질 (nullable). 그리드 내보내기 제외 기준
   note            자유 메모 (마크다운)
   needs_input     AI가 식별 실패. 명명 큐 우선순위
 ```
