@@ -20,10 +20,10 @@ targets:
       - path: App
     dependencies:
       - package: DeskDexKit
-    info:
-      path: App/Info.plist
     settings:
       base:
+        # `info:`로 적으면 XcodeGen이 Info.plist를 기본값으로 덮어써 직접 넣은 키가 사라진다.
+        INFOPLIST_FILE: App/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.deskdex.app
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"

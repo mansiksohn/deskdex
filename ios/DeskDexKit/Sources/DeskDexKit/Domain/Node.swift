@@ -83,6 +83,9 @@ public struct Node: Identifiable, Codable, Equatable, Sendable {
 
     public var image: NodeImage
 
+    /// 장면 크롭의 품질(0~1, scene-schema §4). 장면에서 나오지 않았거나 모르면 nil.
+    public var cropQuality: Double?
+
     /// 자유 메모, 마크다운.
     public var note: String
 
@@ -107,6 +110,7 @@ public struct Node: Identifiable, Codable, Equatable, Sendable {
         missedCount: Int = 0,
         needsInput: Bool = false,
         image: NodeImage = .none,
+        cropQuality: Double? = nil,
         note: String = "",
         discoveredAt: Date = .now,
         departedAt: Date? = nil
@@ -128,6 +132,7 @@ public struct Node: Identifiable, Codable, Equatable, Sendable {
         self.missedCount = missedCount
         self.needsInput = needsInput
         self.image = image
+        self.cropQuality = cropQuality
         self.note = note
         self.discoveredAt = discoveredAt
         self.departedAt = departedAt
