@@ -45,7 +45,7 @@
       "label": "레노버 노트북",
       "label_confidence": 0.98,
       "category": "device",
-      "distinguishing_features": "Lenovo 각인, 우측 하단 미디에젠 스티커",
+      "distinguishing_features": "Lenovo 각인, 우측 하단 회사명 스티커(마스킹)",
       "bbox": {
         "x0": 0.589,
         "y0": 0.183,
@@ -99,7 +99,7 @@
       "label": "와이드 모니터",
       "label_confidence": 0.95,
       "category": "display",
-      "distinguishing_features": "하단 중앙 미디에젠 스티커",
+      "distinguishing_features": "하단 중앙 회사명 스티커(마스킹)",
       "bbox": {
         "x0": 0.125,
         "y0": 0.185,
