@@ -1,6 +1,6 @@
-# DeskDex iOS — 데이터 모델 + 명명 스와이프 + 도감 + 검색 + 내보내기
+# DeskDex iOS — 데이터 모델 + 명명 스와이프 + 도감 + 검색 + 내보내기 + 상세·퇴장 확인
 
-`docs/design.md` 착수 순서 3~6번. `docs/scene-schema.md`(장면 파싱, 백엔드)와는
+`docs/design.md` 착수 순서 3~6번과 카드 상세·퇴장 확인. `docs/scene-schema.md`(장면 파싱, 백엔드)와는
 독립적으로 진행했다 — 이 단계는 노드가 이미 있다고 가정하고 저장·명명·도감
 표시·검색·내보내기만 다룬다. 장면 촬영 → 노드 생성 파이프라인은 아직 없다.
 
@@ -8,7 +8,7 @@
 
 | 위치 | 내용 | 검증 |
 |---|---|---|
-| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`, `NodeSearch`, `NamingQueue`, `GridExport`, `MarkdownExport` 등. Foundation만 쓰는 순수 로직 | CI `swift test` (macOS·Linux) |
+| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`, `NodeSearch`, `NamingQueue`, `GridExport`, `MarkdownExport`, `DepartureQueue` 등. Foundation만 쓰는 순수 로직 | CI `swift test` (macOS·Linux) |
 | `DeskDexKit/Tests/` | 위 로직의 XCTest | CI `swift test` |
 | `DeskDexKit/Sources/DeskDexKit/Persistence/` | SwiftData `@Model` | CI 컴파일만 |
 | `App/` | SwiftUI 화면 | CI 시뮬레이터 빌드(컴파일만). 동작은 맥에서 아래 체크리스트로 |
@@ -79,6 +79,18 @@ open DeskDex.xcodeproj
 - [ ] 앱을 껐다 켜도 #12가 남아 있다 (SwiftData 영속화)
 - [ ] 공백만 입력하면 도감이 그대로 보인다
 
+### 카드 상세 · 퇴장 확인
+
+- [ ] 도감(활성·퇴장 탭)과 검색 결과에서 카드를 누르면 상세가 열린다
+- [ ] 메모를 고치면 뒤로 가기 대신 "취소"와 "저장"이 뜬다. 저장하면 앱을 껐다 켜도 남는다
+- [ ] #2에서 메모만 저장하면 도감에 "이름 미확정"이 그대로 있고, 이름을 바꿔 저장하면 사라진다
+- [ ] 이름을 비우면 "저장"을 누를 수 없다
+- [ ] #7에서 "퇴장했어요"를 누르면 번호 그대로 퇴장 탭으로 옮겨 가고 퇴장일이 보인다.
+      "다시 돌아왔어요"를 누르면 도감으로 돌아온다
+- [ ] 도감 상단에 "아직 있나요? 확인할 카드 2장"이 뜨고, 열면 #5(4번), #4(3번) 순서다
+- [ ] "아직 있어요"와 "퇴장했어요"를 하나씩 누르면 카드가 목록에서 빠지고 "모두 확인했다"가 뜬다
+- [ ] 닫으면 도감 상단 버튼이 사라져 있고, 앱을 껐다 켜도 결과가 유지된다
+
 ### 내보내기
 
 - [ ] 도감 오른쪽 위 공유 아이콘을 누르면 "내보내기" 시트가 뜬다
@@ -116,11 +128,11 @@ open DeskDex.xcodeproj
   있지 않는다 (`{ type: 'none' }`). `SilhouetteView.swift` 코드 주석 참조.
 - **도감에 장소 필터와 단기 하위 목표가 없다.** 장소는 `Scene`에만 있고 노드에서
   찾아갈 길이 `.derived` 이미지뿐이라, 촬영 파이프라인이 생긴 뒤에 붙인다.
-- **유령 노드는 등록까지만 된다.** 찾았을 때 위치를 적는 화면과 다음 장면 촬영에서의
-  매칭은 아직 없다.
+- **유령 노드는 등록까지만 된다.** 찾았을 때의 전용 흐름과 다음 장면 촬영에서의
+  매칭은 아직 없다. 위치는 상세의 메모에 적는다.
 - **마크다운은 낱개 파일로 나간다.** `docs/design.md`의 `assets/` 이미지 동봉과 전체 zip은
   사진 파이프라인이 생긴 뒤에 붙인다.
 - **표본의 크기를 모른다.** 그리드의 크기순은 파생 이미지의 bbox 면적이고, bbox가 없는
   표본은 맨 앞에 도감번호순으로 놓인다.
-- **퇴장 확인 큐 UI가 없다.** 데이터 모델(`NodeStatus`,
-  `missedCount`)은 있지만 그걸 다루는 화면은 아직 없다.
+- **`missedCount`를 올리는 곳이 없다.** 재촬영 매칭이 생기기 전까지 퇴장 확인은
+  샘플 카드(#4, #5)로만 볼 수 있다.

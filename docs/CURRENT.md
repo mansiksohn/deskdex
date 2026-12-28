@@ -40,16 +40,16 @@
 
 | 위치 | 내용 | 검증 |
 |---|---|---|
-| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`(활성/퇴장 분리, 정렬, 진행률), `NodeSearch`, `GhostNode`(이름만 있는 카드 생성·판별), `GridExport`(그리드 대상·크기순·격자), `MarkdownExport`, `NamingQueue`, `BoundingBox`, `NodeCategory`. Foundation만 사용 | CI `swift test`(macOS·Linux 둘 다) |
-| `DeskDexKit/Tests/` | `CatalogTests`, `NodeSearchTests`, `GhostNodeTests`, `GridExportTests`, `MarkdownExportTests`, `NamingQueueTests`, `NodeCodableTests` (63개) | CI `swift test`(macOS·Linux 둘 다) |
+| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`(활성/퇴장 분리, 정렬, 진행률), `NodeSearch`, `GhostNode`(이름만 있는 카드 생성·판별), `GridExport`(그리드 대상·크기순·격자), `MarkdownExport`, `DepartureQueue`(퇴장 확인 대상·유지/퇴장/복귀), `NodeEditing`, `NamingQueue`, `BoundingBox`, `NodeCategory`. Foundation만 사용 | CI `swift test`(macOS·Linux 둘 다) |
+| `DeskDexKit/Tests/` | `CatalogTests`, `NodeSearchTests`, `GhostNodeTests`, `GridExportTests`, `MarkdownExportTests`, `DepartureQueueTests`, `NodeEditingTests`, `NamingQueueTests`, `NodeCodableTests` (75개) | CI `swift test`(macOS·Linux 둘 다) |
 | `DeskDexKit/Sources/DeskDexKit/Persistence/` | SwiftData `@Model` | CI 컴파일만 |
-| `App/` | SwiftUI 도감(홈), 검색, 명명 스와이프, 내보내기 화면, 샘플 데이터 자동 시드 | CI 시뮬레이터 빌드(컴파일만). 화면 동작은 맥의 Xcode에서 [ios/README.md](../ios/README.md) 체크리스트로 |
+| `App/` | SwiftUI 도감(홈), 검색, 명명 스와이프, 내보내기, 카드 상세(메모·수동 퇴장/복귀), 퇴장 확인 화면, 샘플 데이터 자동 시드 | CI 시뮬레이터 빌드(컴파일만). 화면 동작은 맥의 Xcode에서 [ios/README.md](../ios/README.md) 체크리스트로 |
 
 - Xcode 프로젝트는 `ios/project.yml`(XcodeGen)로 만든다. `.xcodeproj`는 커밋하지 않는다.
 - 알려진 갭: 실제 사진 로딩 없음(도감 카드 3상태도 자리표시자), 실루엣이 bbox 모양이 아님,
   도감에 장소 필터와 단기 하위 목표("이번 주 촬영 대상 N개") 없음,
-  퇴장 확인 큐 UI 없음(모델 필드 `NodeStatus`, `missedCount`만 있음),
-  유령 노드를 찾았을 때 위치를 적는 화면과 다음 장면에서의 매칭 없음,
+  `missedCount`를 올리는 파이프라인이 없어 퇴장 확인은 샘플 카드로만 볼 수 있음,
+  유령 노드를 찾았을 때의 전용 흐름(위치는 상세의 메모에 적는다)과 다음 장면에서의 매칭 없음,
   마크다운 내보내기에 사진(`assets/`) 동봉과 zip 묶음 없음(낱개 `.md` 공유), 표본은 크기 정보가 없어 그리드 맨 앞에 번호순으로 놓임. 세부는 [ios/README.md](../ios/README.md).
 
 ## 5. 개발 환경
@@ -97,5 +97,5 @@
 | `runs/` | 실측 결과(사진 제외) |
 | `scratch/` | 실험 사진(gitignore) |
 | `ios/DeskDexKit/` | Swift 패키지: 도메인 로직 + SwiftData 모델 + 테스트 |
-| `ios/App/` | SwiftUI 앱. `ContentView`(루트·저장 연결), `Features/Catalog/`(도감 홈), `Features/Search/`(검색 결과·유령 노드 제안), `Features/NamingSwipe/`(명명), `Features/Export/`(그리드 PNG·마크다운) |
+| `ios/App/` | SwiftUI 앱. `ContentView`(루트·저장 연결), `Features/Catalog/`(도감 홈), `Features/Search/`(검색 결과·유령 노드 제안), `Features/NamingSwipe/`(명명), `Features/Export/`(그리드 PNG·마크다운), `Features/Detail/`(카드 상세), `Features/Departure/`(퇴장 확인) |
 | `ios/project.yml` | XcodeGen 스펙 |

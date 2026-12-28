@@ -62,6 +62,7 @@ public enum SampleData {
             category: .book,
             zone: .cold,
             support: .vertical,
+            missedCount: 3, // "아직 있나요?" 확인 큐 예시
             image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.02, y0: 0.02, x1: 0.14, y1: 0.15)),
             cropQuality: 0.74
         ),
@@ -74,6 +75,7 @@ public enum SampleData {
             category: .storage,
             zone: .hot,
             support: .raised,
+            missedCount: 4,
             image: .derived(sceneID: scene.id, bbox: BoundingBox(x0: 0.62, y0: 0.5, x1: 0.85, y1: 0.7)),
             cropQuality: 0.93
         ),

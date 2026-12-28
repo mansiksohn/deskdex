@@ -6,9 +6,11 @@ struct CatalogView: View {
     var catalog: Catalog
     var onStartNaming: () -> Void
     var onAddGhost: (String) throws -> Node?
+    var onUpdate: NodeUpdate
 
     @State private var query = ""
     @State private var isExporting = false
+    @State private var isCheckingDepartures = false
     @State private var tab: Tab = .active
     @State private var order: CatalogOrder = .dexNo
 
@@ -18,6 +20,10 @@ struct CatalogView: View {
     }
 
     private let columns = [GridItem(.adaptive(minimum: 100), spacing: 12, alignment: .top)]
+
+    private var departureCandidates: [Node] {
+        DepartureQueue.candidates(in: catalog.active)
+    }
 
     var body: some View {
         NavigationStack {
@@ -44,8 +50,16 @@ struct CatalogView: View {
                     }
                 }
             }
+            .navigationDestination(for: UUID.self) { id in
+                if let node = (catalog.active + catalog.gone).first(where: { $0.id == id }) {
+                    NodeDetailView(node: node, onUpdate: onUpdate)
+                }
+            }
             .sheet(isPresented: $isExporting) {
                 ExportView(catalog: catalog)
+            }
+            .sheet(isPresented: $isCheckingDepartures) {
+                DepartureQueueView(nodes: departureCandidates, onUpdate: onUpdate)
             }
         }
     }
@@ -69,7 +83,20 @@ struct CatalogView: View {
         progressHeader
 
         if !catalog.namingCandidates.isEmpty {
-            namingButton
+            entryButton(
+                "이름 붙일 카드 \(catalog.namingCandidates.count)장",
+                systemImage: "rectangle.stack",
+                action: onStartNaming
+            )
+        }
+
+        if !departureCandidates.isEmpty {
+            entryButton(
+                "아직 있나요? 확인할 카드 \(departureCandidates.count)장",
+                systemImage: "questionmark.circle"
+            ) {
+                isCheckingDepartures = true
+            }
         }
 
         if catalog.active.isEmpty {
@@ -113,10 +140,12 @@ struct CatalogView: View {
         }
     }
 
-    private var namingButton: some View {
-        Button(action: onStartNaming) {
+    private func entryButton(
+        _ title: String, systemImage: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
             HStack {
-                Label("이름 붙일 카드 \(catalog.namingCandidates.count)장", systemImage: "rectangle.stack")
+                Label(title, systemImage: systemImage)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
@@ -129,7 +158,11 @@ struct CatalogView: View {
     private func grid(_ nodes: [Node]) -> some View {
         LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
             ForEach(nodes) { node in
-                CatalogCardView(node: node)
+                NavigationLink(value: node.id) {
+                    CatalogCardView(node: node)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -153,5 +186,10 @@ private extension CatalogSection {
 }
 
 #Preview {
-    CatalogView(catalog: Catalog(nodes: SampleData.nodes), onStartNaming: {}, onAddGhost: { _ in nil })
+    CatalogView(
+        catalog: Catalog(nodes: SampleData.nodes),
+        onStartNaming: {},
+        onAddGhost: { _ in nil },
+        onUpdate: { _, _ in }
+    )
 }

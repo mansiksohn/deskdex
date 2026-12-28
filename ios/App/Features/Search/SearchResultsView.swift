@@ -25,11 +25,7 @@ struct SearchResultsView: View {
             }
         }
         .onChange(of: query) { addedGhost = nil }
-        .alert("저장하지 못했다", isPresented: $isShowingError) {
-            Button("확인", role: .cancel) {}
-        } message: {
-            Text("잠시 뒤 다시 시도해 주세요.")
-        }
+        .saveErrorAlert(isPresented: $isShowingError)
     }
 
     @ViewBuilder
@@ -39,7 +35,10 @@ struct SearchResultsView: View {
                 Text("\(title) \(nodes.count)")
                     .font(.headline)
                 ForEach(nodes) { node in
-                    SearchResultRow(node: node)
+                    NavigationLink(value: node.id) {
+                        SearchResultRow(node: node)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -125,7 +124,13 @@ private struct SearchResultRow: View {
             Spacer(minLength: 0)
 
             if isGone { GoneLabel() }
+
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
