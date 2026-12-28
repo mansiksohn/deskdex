@@ -5,7 +5,9 @@ import DeskDexKit
 struct CatalogView: View {
     var catalog: Catalog
     var onStartNaming: () -> Void
+    var onAddGhost: (String) throws -> Node?
 
+    @State private var query = ""
     @State private var tab: Tab = .active
     @State private var order: CatalogOrder = .dexNo
 
@@ -20,20 +22,34 @@ struct CatalogView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Picker("도감 구분", selection: $tab) {
-                        Text("도감 \(catalog.active.count)").tag(Tab.active)
-                        Text("퇴장 \(catalog.gone.count)").tag(Tab.gone)
-                    }
-                    .pickerStyle(.segmented)
-
-                    switch tab {
-                    case .active: activeContent
-                    case .gone: goneContent
+                    if NodeSearch.normalized(query).isEmpty {
+                        catalogContent
+                    } else {
+                        SearchResultsView(catalog: catalog, query: query, onAddGhost: onAddGhost)
                     }
                 }
                 .padding(16)
             }
             .navigationTitle("책상도감")
+            .searchable(
+                text: $query,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "그거 어디 뒀더라"
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var catalogContent: some View {
+        Picker("도감 구분", selection: $tab) {
+            Text("도감 \(catalog.active.count)").tag(Tab.active)
+            Text("퇴장 \(catalog.gone.count)").tag(Tab.gone)
+        }
+        .pickerStyle(.segmented)
+
+        switch tab {
+        case .active: activeContent
+        case .gone: goneContent
         }
     }
 
@@ -126,5 +142,5 @@ private extension CatalogSection {
 }
 
 #Preview {
-    CatalogView(catalog: Catalog(nodes: SampleData.nodes), onStartNaming: {})
+    CatalogView(catalog: Catalog(nodes: SampleData.nodes), onStartNaming: {}, onAddGhost: { _ in nil })
 }

@@ -19,7 +19,7 @@
 | 2 | 장면 파싱 프롬프트 + 스키마 고정 | 실측 1차 합격(§3). 매칭 정확도·안정성 측정이 남음 |
 | 3 | 데이터 모델 + 명명 스와이프 (`ios/`) | 코드 작성 완료. CI에서 `DeskDexKit` 테스트와 앱 시뮬레이터 빌드 통과(§4). 화면 동작은 맥에서 미확인 |
 | 4 | 도감 화면 | 코드 작성 완료. 앱의 홈이고 명명 스와이프는 여기서 연다(§4). 화면 동작은 맥에서 미확인 |
-| 5 | 검색 | 미착수 |
+| 5 | 검색 | 코드 작성 완료. 도감 홈의 검색창에서 찾고, 결과가 없으면 유령 노드를 만든다(§4). 화면 동작은 맥에서 미확인 |
 | 6 | 그리드 내보내기 | 미착수 |
 
 ## 3. 장면 파싱 (`tools/`, 백엔드 실험)
@@ -40,15 +40,16 @@
 
 | 위치 | 내용 | 검증 |
 |---|---|---|
-| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`(활성/퇴장 분리, 정렬, 진행률), `NamingQueue`, `BoundingBox`, `NodeCategory`. Foundation만 사용 | CI `swift test`(macOS·Linux 둘 다) |
-| `DeskDexKit/Tests/` | `CatalogTests`, `NamingQueueTests`, `NodeCodableTests` (27개) | CI `swift test`(macOS·Linux 둘 다) |
+| `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`(활성/퇴장 분리, 정렬, 진행률), `NodeSearch`, `GhostNode`(이름만 있는 카드 생성·판별), `NamingQueue`, `BoundingBox`, `NodeCategory`. Foundation만 사용 | CI `swift test`(macOS·Linux 둘 다) |
+| `DeskDexKit/Tests/` | `CatalogTests`, `NodeSearchTests`, `GhostNodeTests`, `NamingQueueTests`, `NodeCodableTests` (42개) | CI `swift test`(macOS·Linux 둘 다) |
 | `DeskDexKit/Sources/DeskDexKit/Persistence/` | SwiftData `@Model` | CI 컴파일만 |
-| `App/` | SwiftUI 도감(홈)과 명명 스와이프 화면, 샘플 데이터 자동 시드 | CI 시뮬레이터 빌드(컴파일만). 화면 동작은 맥의 Xcode에서 [ios/README.md](../ios/README.md) 체크리스트로 |
+| `App/` | SwiftUI 도감(홈), 검색, 명명 스와이프 화면, 샘플 데이터 자동 시드 | CI 시뮬레이터 빌드(컴파일만). 화면 동작은 맥의 Xcode에서 [ios/README.md](../ios/README.md) 체크리스트로 |
 
 - Xcode 프로젝트는 `ios/project.yml`(XcodeGen)로 만든다. `.xcodeproj`는 커밋하지 않는다.
 - 알려진 갭: 실제 사진 로딩 없음(도감 카드 3상태도 자리표시자), 실루엣이 bbox 모양이 아님,
   도감에 장소 필터와 단기 하위 목표("이번 주 촬영 대상 N개") 없음,
-  유령 노드·퇴장 확인 큐 UI 없음(모델 필드 `NodeStatus`, `missedCount`만 있음). 세부는 [ios/README.md](../ios/README.md).
+  퇴장 확인 큐 UI 없음(모델 필드 `NodeStatus`, `missedCount`만 있음),
+  유령 노드를 찾았을 때 위치를 적는 화면과 다음 장면에서의 매칭 없음. 세부는 [ios/README.md](../ios/README.md).
 
 ## 5. 개발 환경
 
@@ -95,5 +96,5 @@
 | `runs/` | 실측 결과(사진 제외) |
 | `scratch/` | 실험 사진(gitignore) |
 | `ios/DeskDexKit/` | Swift 패키지: 도메인 로직 + SwiftData 모델 + 테스트 |
-| `ios/App/` | SwiftUI 앱. `ContentView`(루트·저장 연결), `Features/Catalog/`(도감 홈), `Features/NamingSwipe/`(명명) |
+| `ios/App/` | SwiftUI 앱. `ContentView`(루트·저장 연결), `Features/Catalog/`(도감 홈), `Features/Search/`(검색 결과·유령 노드 제안), `Features/NamingSwipe/`(명명) |
 | `ios/project.yml` | XcodeGen 스펙 |

@@ -22,7 +22,7 @@ struct CatalogCardView: View {
                 .saturation(isGone ? 0 : 1)
                 .opacity(isGone ? 0.5 : 1)
                 .overlay(alignment: .topTrailing) {
-                    if isGone { goneLabel }
+                    if isGone { GoneLabel().padding(6) }
                 }
 
             HStack(spacing: 4) {
@@ -44,28 +44,33 @@ struct CatalogCardView: View {
                 Text(node.labelStatus == .deferred ? "나중에" : "이름 미확정")
                     .font(.caption2)
                     .foregroundStyle(.orange)
+            } else if node.isGhost && !isGone {
+                Text("찾는 중")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(node.image.stateName)
+        .accessibilityValue(node.stateName)
     }
 
     private var isNamed: Bool { node.labelStatus == .confirmed }
+}
 
-    private var goneLabel: some View {
+struct GoneLabel: View {
+    var body: some View {
         Text("퇴장")
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(Capsule().fill(Color.gray))
-            .padding(6)
     }
 }
 
 /// 이미지 3상태의 자리표시자(사진 로딩 없음, CURRENT.md §4).
 /// 미기록은 단색 실루엣, 파생은 각진 저채도 크롭, 표본은 흰 테두리를 두른 컬러 누끼.
-private struct CatalogArtworkView: View {
+struct CatalogArtworkView: View {
     var image: NodeImage
     var category: NodeCategory
 
@@ -101,10 +106,11 @@ private extension NodeCategory {
     }
 }
 
-private extension NodeImage {
+extension Node {
+    /// 카드 상태의 화면 이름.
     var stateName: String {
-        switch self {
-        case .none: return "미기록"
+        switch image {
+        case .none: return isGhost ? "찾는 중" : "미기록"
         case .derived: return "파생"
         case .specimen: return "표본"
         }
