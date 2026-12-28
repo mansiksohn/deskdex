@@ -29,6 +29,9 @@
 - 2026-09-02 사무실 책상 사진 2장(정면·top_down) 실측: §9 지표 다섯 개 전부 합격
   (재현율 100%, 라벨 정확도 93~100%, bbox 합격률 100%, 허위 0, unknown 0%). 결과는 `runs/2026-09-02/`,
   세부는 [scene-schema §16](scene-schema.md).
+- 정리 브리프 프로토타입 `tools/scene_brief.py`: `*.raw.json`을 AI 정리 상담·견적 참고용 마크다운으로 바꾼다(v0 범위 밖의 검증용).
+  실측 2장으로 확인한 갭: `sediment`·`trash` 신호가 0건이라 "무엇부터 치울까"의 근거가 약하고, 서랍 속·사용 빈도·물건 크기는
+  스키마에 없다. 틀린 이름(뽀모도로 타이머→탁상시계)은 그대로 잘못된 조언이 된다. 여러 각도 사진의 같은 물건은 짝짓지 못해 개수를 범위로만 적는다. 회사명이 섞이는 `distinguishing_features`는 옮기지 않는다.
 - 남은 것: 재촬영 간 노드 매칭 정확도, 같은 사진 반복 호출 안정성, 다른 책상(집·카페) 사진.
 
 실행 절차는 [README](../README.md)의 "장면 파싱 검증 돌리기".
@@ -82,6 +85,7 @@
 | `tools/parse_scene.py` | 장면 파싱 러너(Gemini). raw.json / items.csv / summary.txt |
 | `tools/score.py` | 손으로 채운 items.csv에서 §9 지표 채점 |
 | `tools/visualize_crops.py` | bbox 오버레이, 물건별 크롭, crop 판정용 카드 뷰어 HTML |
+| `tools/scene_brief.py` | 장면 파싱 JSON → 정리 상담·견적 참고 마크다운 브리프(프로토타입) |
 | `tools/docs_lint.py` | 문서 lint(CURRENT 줄 수, DECISIONS 형식, 상대 링크) |
 | `tools/comment_lint.py` | 주석 lint(연속 4줄 이하, 변천사 표지 금지) |
 | `tools/dod.sh` | 완료 확인을 한 번에 |

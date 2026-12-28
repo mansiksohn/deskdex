@@ -27,6 +27,7 @@ step "Python 문법 (tools/*.py)" "$PY" -c "import pathlib,sys; [compile(p.read_
 step "문서 lint" "$PY" tools/docs_lint.py
 step "주석 lint" "$PY" tools/comment_lint.py
 step "채점기 실행 (runs/2026-09-02)" "$PY" tools/score.py runs/2026-09-02/*.items.csv
+step "정리 브리프 실행 (runs/2026-09-02)" "$PY" tools/scene_brief.py runs/2026-09-02/*.raw.json
 
 if command -v swift >/dev/null 2>&1; then
   cd "$ROOT/ios/DeskDexKit"
