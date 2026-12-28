@@ -87,15 +87,20 @@ public enum MarkdownExport {
         case let .derived(sceneID, bbox):
             add("image", "derived")
             add("image_scene_id", quoted(sceneID.uuidString))
-            add("image_bbox", "[\(bbox.x0), \(bbox.y0), \(bbox.x1), \(bbox.y1)]")
+            add("image_bbox", list(bbox))
         case let .specimen(fileID):
             add("image", "specimen")
             add("image_file_id", quoted(fileID.uuidString))
         }
+        add("scene_bbox", node.sceneBBox.map(list))
         add("crop_quality", node.cropQuality.map { "\($0)" })
         add("discovered_at", timestamp(node.discoveredAt))
         add("departed_at", node.departedAt.map(timestamp))
         return result
+    }
+
+    private static func list(_ bbox: BoundingBox) -> String {
+        "[\(bbox.x0), \(bbox.y0), \(bbox.x1), \(bbox.y1)]"
     }
 
     private static func timestamp(_ date: Date) -> String {

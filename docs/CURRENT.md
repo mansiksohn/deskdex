@@ -41,8 +41,8 @@
 | 위치 | 내용 | 검증 |
 |---|---|---|
 | `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`(활성/퇴장 분리, 정렬, 진행률), `NodeSearch`, `GhostNode`(이름만 있는 카드 생성·판별), `GridExport`(그리드 대상·크기순·격자), `MarkdownExport`, `DepartureQueue`(퇴장 확인 대상·유지/퇴장/복귀), `NodeEditing`, `NamingQueue`, `BoundingBox`, `NodeCategory`. Foundation만 사용 | CI `swift test`(macOS·Linux 둘 다) |
-| `DeskDexKit/Tests/` | `CatalogTests`, `NodeSearchTests`, `GhostNodeTests`, `GridExportTests`, `MarkdownExportTests`, `DepartureQueueTests`, `NodeEditingTests`, `NamingQueueTests`, `NodeCodableTests` (75개) | CI `swift test`(macOS·Linux 둘 다) |
-| `DeskDexKit/Sources/DeskDexKit/Persistence/` | SwiftData `@Model` | CI 컴파일만 |
+| `DeskDexKit/Tests/` | `CatalogTests`, `NodeSearchTests`, `GhostNodeTests`, `GridExportTests`, `MarkdownExportTests`, `DepartureQueueTests`, `NodeEditingTests`, `NamingQueueTests`, `NodeCodableTests` (79개), `PersistentNodeTests` (2개, macOS만) | CI `swift test`(macOS·Linux 둘 다) |
+| `DeskDexKit/Sources/DeskDexKit/Persistence/` | SwiftData `@Model` | CI macOS에서 값 왕복 테스트. 실제 저장·마이그레이션은 맥에서 |
 | `App/` | SwiftUI 도감(홈), 검색, 명명 스와이프, 내보내기, 카드 상세(메모·수동 퇴장/복귀), 퇴장 확인 화면, 샘플 데이터 자동 시드 | CI 시뮬레이터 빌드(컴파일만). 화면 동작은 맥의 Xcode에서 [ios/README.md](../ios/README.md) 체크리스트로 |
 
 - Xcode 프로젝트는 `ios/project.yml`(XcodeGen)로 만든다. `.xcodeproj`는 커밋하지 않는다.
@@ -50,7 +50,8 @@
   도감에 장소 필터와 단기 하위 목표("이번 주 촬영 대상 N개") 없음,
   `missedCount`를 올리는 파이프라인이 없어 퇴장 확인은 샘플 카드로만 볼 수 있음,
   유령 노드를 찾았을 때의 전용 흐름(위치는 상세의 메모에 적는다)과 다음 장면에서의 매칭 없음,
-  마크다운 내보내기에 사진(`assets/`) 동봉과 zip 묶음 없음(낱개 `.md` 공유), 표본은 크기 정보가 없어 그리드 맨 앞에 번호순으로 놓임. 세부는 [ios/README.md](../ios/README.md).
+  마크다운 내보내기에 사진(`assets/`) 동봉과 zip 묶음 없음(낱개 `.md` 공유),
+  표본을 만드는 개별 촬영 흐름 없음(생기면 `Node.captured(specimen:)`을 거쳐야 장면 bbox가 남는다). 세부는 [ios/README.md](../ios/README.md).
 
 ## 5. 개발 환경
 

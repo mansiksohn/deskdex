@@ -10,7 +10,7 @@
 |---|---|---|
 | `DeskDexKit/Sources/DeskDexKit/Domain/` | `Node`, `Scene`, `Catalog`, `NodeSearch`, `NamingQueue`, `GridExport`, `MarkdownExport`, `DepartureQueue` 등. Foundation만 쓰는 순수 로직 | CI `swift test` (macOS·Linux) |
 | `DeskDexKit/Tests/` | 위 로직의 XCTest | CI `swift test` |
-| `DeskDexKit/Sources/DeskDexKit/Persistence/` | SwiftData `@Model` | CI 컴파일만 |
+| `DeskDexKit/Sources/DeskDexKit/Persistence/` | SwiftData `@Model` | CI macOS에서 값 왕복 테스트 |
 | `App/` | SwiftUI 화면 | CI 시뮬레이터 빌드(컴파일만). 동작은 맥에서 아래 체크리스트로 |
 
 맥에서는 Xcode 없이도 도메인 테스트를 바로 돌릴 수 있다:
@@ -94,7 +94,8 @@ open DeskDex.xcodeproj
 ### 내보내기
 
 - [ ] 도감 오른쪽 위 공유 아이콘을 누르면 "내보내기" 시트가 뜬다
-- [ ] 그리드에 6장이 3열 2행으로 놓인다: 표본 #7, #8 다음에 파생 #5, #3, #2, #4(큰 것부터)
+- [ ] 그리드에 6장이 3열 2행으로 놓인다: #5, #3, #2 / #7, #4, #8(큰 것부터. 표본 #7, #8도
+      장면에서의 크기대로 섞인다)
 - [ ] "카드 6장 포함, 5장 제외"와 사유별 장수(퇴장 2, 사진 없음 2, 흐릿함 1)가 보인다
 - [ ] "PNG 저장·공유"에서 파일 앱과 사진 앱에 저장되고, 열었을 때 깨지지 않는다
       (사진 앱은 처음 한 번 권한을 묻는다)
@@ -102,7 +103,8 @@ open DeskDex.xcodeproj
 - [ ] 마크다운에 `001-흰색 원통형 물체.md`부터 11개가 보이고, 펼치면 프론트매터가 나온다.
       `007-고양이 머그.md` 본문에 메모가 있다
 - [ ] "파일 11개 저장·공유"로 파일 앱에 저장하면 한글 이름과 내용이 그대로다
-- [ ] 이전 버전 저장소가 있는 기기에서 업데이트해도 앱이 뜬다 (`cropQuality` 컬럼 추가)
+- [ ] 이전 버전 저장소가 있는 기기에서 업데이트해도 앱이 뜬다 (`cropQuality`,
+      `sceneBBox` 컬럼 추가). 앱을 지우기 전에 먼저 확인한다
 
 ### 명명 스와이프
 
@@ -132,7 +134,7 @@ open DeskDex.xcodeproj
   매칭은 아직 없다. 위치는 상세의 메모에 적는다.
 - **마크다운은 낱개 파일로 나간다.** `docs/design.md`의 `assets/` 이미지 동봉과 전체 zip은
   사진 파이프라인이 생긴 뒤에 붙인다.
-- **표본의 크기를 모른다.** 그리드의 크기순은 파생 이미지의 bbox 면적이고, bbox가 없는
-  표본은 맨 앞에 도감번호순으로 놓인다.
+- **표본을 만드는 개별 촬영 흐름이 없다.** 붙일 때는 `Node.captured(specimen:)`을 거쳐야
+  장면 bbox가 남아 그리드 크기순이 유지된다.
 - **`missedCount`를 올리는 곳이 없다.** 재촬영 매칭이 생기기 전까지 퇴장 확인은
   샘플 카드(#4, #5)로만 볼 수 있다.

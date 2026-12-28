@@ -50,11 +50,26 @@ final class GridExportTests: XCTestCase {
         XCTAssertEqual(export.nodes.map(\.dexNo), [3, 2, 4, 1])
     }
 
-    func testSpecimensComeFirst_byDexNo() {
+    func testSpecimen_keepsPlaceBySceneBBox() {
+        let specimen = derived(2, side: 0.2).captured(specimen: UUID())
+        let export = GridExport(nodes: [derived(1, side: 0.1), specimen, derived(3, side: 0.3)])
+        XCTAssertEqual(export.nodes.map(\.dexNo), [3, 2, 1])
+    }
+
+    func testSpecimenWithoutSceneBBox_goesLast_byDexNo() {
         let export = GridExport(nodes: [
-            node(9, image: .specimen(fileID: UUID())), derived(1, side: 0.9), node(5, image: .specimen(fileID: UUID())),
+            node(5, image: .specimen(fileID: UUID())), node(2, image: .specimen(fileID: UUID())), derived(9, side: 0.01),
         ])
-        XCTAssertEqual(export.nodes.map(\.dexNo), [5, 9, 1])
+        XCTAssertEqual(export.nodes.map(\.dexNo), [9, 2, 5])
+    }
+
+    func testCaptured_keepsFirstSceneBBoxOnRetake() {
+        let original = derived(1, side: 0.2)
+        let retake = UUID()
+        let node = original.captured(specimen: UUID()).captured(specimen: retake)
+        XCTAssertEqual(node.image, .specimen(fileID: retake))
+        XCTAssertEqual(node.sceneBBox, original.sizeBBox)
+        XCTAssertNil(self.node(2, image: .none).captured(specimen: UUID()).sceneBBox)
     }
 
     // MARK: 격자
@@ -80,7 +95,7 @@ final class GridExportTests: XCTestCase {
 
     func testSampleData_showsEveryExclusionReason() {
         let export = GridExport(nodes: SampleData.nodes)
-        XCTAssertEqual(export.nodes.map(\.dexNo), [7, 8, 5, 3, 2, 4])
+        XCTAssertEqual(export.nodes.map(\.dexNo), [5, 3, 2, 7, 4, 8])
         for reason in GridExport.ExclusionReason.allCases {
             XCTAssertGreaterThan(export.excludedCount(reason), 0, "\(reason)")
         }

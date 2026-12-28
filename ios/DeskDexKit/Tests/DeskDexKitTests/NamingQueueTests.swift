@@ -104,6 +104,12 @@ final class NamingQueueTests: XCTestCase {
         XCTAssertEqual(NamingCompletion.rate(of: [gone, active]), 0.0)
     }
 
+    func testCompletionRate_excludesGhostNodesFromBothSides() throws {
+        let ghost = try XCTUnwrap(Catalog(nodes: []).makeGhost(named: "우산"))
+        XCTAssertEqual(NamingCompletion.rate(of: [ghost, node(dexNo: 2), node(dexNo: 3, labelStatus: .confirmed)]), 0.5)
+        XCTAssertNil(NamingCompletion.rate(of: [ghost]))
+    }
+
     func testCompletionRate_noActiveNodes_isNil() {
         XCTAssertNil(NamingCompletion.rate(of: []))
     }

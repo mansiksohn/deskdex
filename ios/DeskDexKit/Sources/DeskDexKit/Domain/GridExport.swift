@@ -61,15 +61,14 @@ public struct GridExport: Equatable, Sendable {
         }
     }
 
-    /// 표본은 bbox가 없어 크기를 모르므로 앞에 도감번호순으로 두고, 파생은 bbox 면적이 큰 것부터 둔다.
+    /// 장면 bbox 면적이 큰 것부터. 장면에서 나오지 않아 크기를 모르는 표본은 맨 뒤에 도감번호순으로 둔다.
     private static func isLarger(_ a: Node, _ b: Node) -> Bool {
         let (areaA, areaB) = (area(a), area(b))
         return areaA == areaB ? a.dexNo < b.dexNo : areaA > areaB
     }
 
     private static func area(_ node: Node) -> Double {
-        if case let .derived(_, bbox) = node.image { return bbox.area }
-        return .infinity
+        node.sizeBBox?.area ?? -1
     }
 }
 
